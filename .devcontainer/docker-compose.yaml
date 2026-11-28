@@ -1,0 +1,52 @@
+name: alyospective
+
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/base:bookworm
+    command: sleep infinity
+    init: true
+    volumes:
+      - ..:/workspaces/alyospective-backend:cached
+      - gradle-cache:/home/vscode/.gradle
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: alyospective
+      DB_USER: alyospective
+      DB_PASSWORD: alyospective
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: alyospective
+      POSTGRES_USER: alyospective
+      POSTGRES_PASSWORD: alyospective
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alyospective -d alyospective"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  db-data:
+  gradle-cache:
