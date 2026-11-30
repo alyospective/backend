@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  OPENAPI_FILE: openapi.yaml
+  IMAGE_NAME: alyospective-backend
+
+jobs:
+
+  static-analysis:
+    name: Static analysis (Spotless, PMD)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Make wrapper executable
+        run: chmod +x gradlew
+      - name: Format (Spotless)
+        id: spotless
+        run: ./gradlew spotlessCheck
+      - name: PMD
+        if: ${{ success() || steps.spotless.outcome == 'failure' }}
+        run: ./gradlew pmdMain
+      - name: How to fix
+        if: failure()
+        run: echo "::notice::Locally run './gradlew spotlessApply' to fix formatting; PMD report is in the artifact"
+      - name: Upload PMD report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmd-report
+          path: build/reports/pmd
+          if-no-files-found: ignore
+          retention-days: 7
+
+  migrations:
+    name: Migrations (naming, immutability)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Migration file names
+        run: |
+          dir=src/main/resources/db/migration
+          [ -d "$dir" ] || exit 0
+          bad=$(find "$dir" -type f -name '*.sql' -printf '%f\n' | grep -Ev '^V[0-9]{12}__[a-z0-9]+(_[a-z0-9]+)+\.sql$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Migration names must match V<yyyyMMddHHmm>__<module>_<what>.sql"
+            echo "$bad"
+            exit 1
+          fi
+      - name: Existing migrations are not modified
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'allow-migration-edit')
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(git diff --name-status --diff-filter=MDR "$BASE_SHA...$HEAD_SHA" -- src/main/resources/db/migration)
+          if [ -n "$changed" ]; then
+            echo "::error::Existing migrations must not be modified or deleted; add a new migration (label 'allow-migration-edit' overrides)"
+            echo "$changed"
+            exit 1
+          fi
+
+  secrets:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan history for secrets
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git --redact --verbose /repo
+
+  test:
+    name: Build and test
+    needs: [migrations, static-analysis, secrets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Make wrapper executable
+        run: chmod +x gradlew
+      - name: Build and run tests
+        run: ./gradlew build -x spotlessCheck -x pmdMain
+        env:
+          SPRING_PROFILES_ACTIVE: test
+      - name: Coverage summary
+        if: always()
+        run: |
+          f=build/reports/jacoco/test/jacocoTestReport.xml
+          [ -f "$f" ] || exit 0
+          python3 - "$f" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          root = ET.parse(sys.argv[1]).getroot()
+          print("### Test coverage")
+          for c in root.findall("counter"):
+              missed, covered = int(c.get("missed")), int(c.get("covered"))
+              total = missed + covered
+              name = c.get("type").title()
+              print(f"- {name}: {100 * covered / total:.1f}% ({covered}/{total})" if total else f"- {name}: n/a")
+          PY
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            build/reports/tests
+            build/test-results
+            build/reports/jacoco
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish-image:
+    name: Build and publish container image
+    needs: [test]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha,format=long,prefix=sha-,enable=${{ github.ref_type == 'branch' }}
+            type=raw,value=latest,enable=${{ github.ref_type == 'branch' }}
+            type=ref,event=tag
+
+      - name: Build and publish image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
