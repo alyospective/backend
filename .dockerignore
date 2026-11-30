@@ -1,0 +1,11 @@
+.git
+.github
+.gradle
+.idea
+.vscode
+.devcontainer
+build
+**/build
+*.iml
+.DS_Store
+*.md
