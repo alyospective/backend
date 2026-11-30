@@ -4,7 +4,7 @@
   "service": "app",
   "workspaceFolder": "/workspaces/alyospective-backend",
   "shutdownAction": "stopCompose",
-  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.gradle",
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.gradle /home/vscode/.ssh /home/vscode/.cache /home/vscode/.config/JetBrains /home/vscode/.local/share/JetBrains",
   "features": {
     "ghcr.io/devcontainers/features/java:1": {
       "version": "25",
@@ -13,9 +13,13 @@
     },
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
   },
-  "forwardPorts": [8080],
+  "forwardPorts": [
+    8080
+  ],
   "portsAttributes": {
-    "8080": { "label": "backend" }
+    "8080": {
+      "label": "backend"
+    }
   },
   "customizations": {
     "jetbrains": {
