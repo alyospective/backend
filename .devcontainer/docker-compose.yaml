@@ -8,6 +8,10 @@ services:
     volumes:
       - ..:/workspaces/alyospective-backend:cached
       - gradle-cache:/home/vscode/.gradle
+      - ssh-data:/home/vscode/.ssh
+      - idea-config:/home/vscode/.config/JetBrains
+      - idea-data:/home/vscode/.local/share/JetBrains
+      - idea-cache:/home/vscode/.cache/JetBrains
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -50,3 +54,7 @@ services:
 volumes:
   db-data:
   gradle-cache:
+  ssh-data:
+  idea-config:
+  idea-data:
+  idea-cache:
