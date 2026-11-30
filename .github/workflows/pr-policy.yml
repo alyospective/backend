@@ -39,13 +39,15 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install commitlint
+        run: npm install --no-save --no-package-lock @commitlint/cli@21.3.0 @commitlint/config-conventional@21.3.0
+
       - name: Lint commits (Conventional Commits)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          npx --yes -p @commitlint/cli@19 -p @commitlint/config-conventional@19 \
-            commitlint --config config/commitlint.config.js \
+          ./node_modules/.bin/commitlint --config config/commitlint.config.js \
             --from "$BASE_SHA" \
             --to "$HEAD_SHA" \
             --verbose
