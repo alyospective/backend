@@ -1,7 +1,10 @@
 plugins {
 	id 'java'
+	id 'jacoco'
+	id 'pmd'
 	id 'org.springframework.boot' version '4.2.0'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'com.diffplug.spotless' version '8.12.0'
 }
 
 group = 'ru.alyospective'
@@ -76,6 +79,44 @@ dependencyManagement {
 	}
 }
 
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.compilerArgs.addAll(['-Xlint:all,-serial,-processing', '-Werror'])
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
+	finalizedBy tasks.named('jacocoTestReport')
+}
+
+// test coverage with no minimum threshold
+jacoco {
+	toolVersion = '0.8.14'
+}
+
+tasks.named('jacocoTestReport') {
+	dependsOn tasks.named('test')
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+// --- Formatting: ./gradlew spotlessApply formate ---
+spotless {
+	java {
+		googleJavaFormat('1.35.0').aosp()
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
+}
+
+// --- PMD: check only main ---
+pmd {
+	toolVersion = '7.18.0'
+	consoleOutput = true
+	ruleSets = []
+	ruleSetFiles = files('config/pmd/ruleset.xml')
+	sourceSets = [project.sourceSets.main]
 }
