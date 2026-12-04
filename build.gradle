@@ -25,6 +25,8 @@ ext {
 }
 
 dependencies {
+	implementation 'com.github.f4b6a3:uuid-creator:6.1.1'
+	
 	//  Web and security
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-security'
