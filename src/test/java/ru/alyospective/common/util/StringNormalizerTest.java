@@ -1,4 +1,4 @@
-package ru.alyospective.common;
+package ru.alyospective.common.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -6,7 +6,6 @@ import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import ru.alyospective.common.util.StringNormalizer;
 
 class StringNormalizerTest {
 

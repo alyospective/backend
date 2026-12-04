@@ -1,11 +1,10 @@
-package ru.alyospective.common;
+package ru.alyospective.common.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.UUID;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
-import ru.alyospective.common.util.UuidV7Generator;
 
 class UuidV7GeneratorTest {
 

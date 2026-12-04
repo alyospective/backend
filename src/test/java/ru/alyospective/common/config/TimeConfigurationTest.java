@@ -1,10 +1,9 @@
-package ru.alyospective.common;
+package ru.alyospective.common.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
-import ru.alyospective.common.config.TimeConfiguration;
 
 class TimeConfigurationTest {
 

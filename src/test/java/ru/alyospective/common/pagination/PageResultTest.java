@@ -1,10 +1,9 @@
-package ru.alyospective.common;
+package ru.alyospective.common.pagination;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import ru.alyospective.common.pagination.PageResult;
 
 class PageResultTest {
 
