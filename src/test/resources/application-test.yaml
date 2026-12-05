@@ -3,12 +3,6 @@ spring:
     host: localhost
     port: 1025
 
-server:
-  servlet:
-    session:
-      cookie:
-        secure: false
-
 logging:
   level:
     org.flywaydb: WARN
