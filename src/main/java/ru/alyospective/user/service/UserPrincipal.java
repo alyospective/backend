@@ -36,6 +36,6 @@ public record UserPrincipal(UUID userId, String passwordHash, UserRole role, boo
 
     @Override
     public String toString() {
-        return "UserPrincipal[userId=" + userId + ", role=" + ", enabled=" + enabled + "]";
+        return "UserPrincipal[userId=" + userId + ", role=" + role + ", enabled=" + enabled + "]";
     }
 }
