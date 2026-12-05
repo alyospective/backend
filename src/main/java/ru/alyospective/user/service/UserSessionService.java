@@ -1,5 +1,6 @@
 package ru.alyospective.user.service;
 
+import jakarta.servlet.http.HttpSession;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.session.FindByIndexNameSessionRepository;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class UserSessionService {
+
     private final FindByIndexNameSessionRepository<? extends Session> sessions;
 
     public UserSessionService(FindByIndexNameSessionRepository<? extends Session> sessions) {
@@ -19,11 +21,12 @@ public class UserSessionService {
         sessions.findByPrincipalName(userId.toString()).keySet().forEach(sessions::deleteById);
     }
 
-    public void revokeOtherSessions(UUID userId, String currentSessionId) {
+    public void revokeOtherSessions(UUID userId, HttpSession currentSession) {
         Objects.requireNonNull(userId, "userId");
-        Objects.requireNonNull(currentSessionId, "currentSessionId");
+        Objects.requireNonNull(currentSession, "currentSession");
+        String currentId = currentSession.getId();
         sessions.findByPrincipalName(userId.toString()).keySet().stream()
-                .filter(id -> !id.equals(currentSessionId))
+                .filter(id -> !id.equals(currentId))
                 .forEach(sessions::deleteById);
     }
 }

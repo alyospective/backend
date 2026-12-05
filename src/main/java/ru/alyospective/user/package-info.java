@@ -1,2 +1,2 @@
-@org.springframework.modulith.ApplicationModule(allowedDependencies = {"common :: *"})
+@org.springframework.modulith.ApplicationModule(allowedDependencies = "common")
 package ru.alyospective.user;
