@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserSessionService {
@@ -16,11 +17,13 @@ public class UserSessionService {
         this.sessions = sessions;
     }
 
+    @Transactional
     public void revokeAllSessions(UUID userId) {
         Objects.requireNonNull(userId, "userId");
         sessions.findByPrincipalName(userId.toString()).keySet().forEach(sessions::deleteById);
     }
 
+    @Transactional
     public void revokeOtherSessions(UUID userId, HttpSession currentSession) {
         Objects.requireNonNull(userId, "userId");
         Objects.requireNonNull(currentSession, "currentSession");

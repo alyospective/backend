@@ -214,7 +214,9 @@ class SessionIT {
         new TransactionTemplate(transactionManager)
                 .executeWithoutResult(
                         status -> {
-                            events.publishEvent(new SessionRevocationRequested(userId));
+                            events.publishEvent(
+                                    new SessionRevocationRequested(
+                                            UUID.randomUUID(), Instant.now(), userId));
                             assertThat(repository.findByPrincipalName(userId.toString()))
                                     .hasSize(1);
                         });
@@ -234,7 +236,9 @@ class SessionIT {
         new TransactionTemplate(transactionManager)
                 .executeWithoutResult(
                         status -> {
-                            events.publishEvent(new SessionRevocationRequested(userId));
+                            events.publishEvent(
+                                    new SessionRevocationRequested(
+                                            UUID.randomUUID(), Instant.now(), userId));
                             status.setRollbackOnly();
                         });
 
