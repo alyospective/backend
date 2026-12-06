@@ -129,20 +129,20 @@ public class User {
 
     public void assertActive() {
         if (!isActive()) {
-            throw new IllegalStateException("User is blocked");
+            throw new IllegalStateException("user is blocked");
         }
     }
 
     public void block() {
         if (this.status == UserStatus.BLOCKED) {
-            throw new IllegalStateException("User is already blocked");
+            throw new IllegalStateException("user is already blocked");
         }
         this.status = UserStatus.BLOCKED;
     }
 
     public void unblock() {
         if (this.status == UserStatus.ACTIVE) {
-            throw new IllegalStateException("User is already active");
+            throw new IllegalStateException("user is already active");
         }
         this.status = UserStatus.ACTIVE;
     }
@@ -153,10 +153,10 @@ public class User {
         Objects.requireNonNull(clock, "clock cannot be null");
         String normalized = StringNormalizer.normalize(consentVersion);
         if (normalized == null || normalized.isBlank()) {
-            throw new IllegalArgumentException("Consent version cannot be null or empty");
+            throw new IllegalArgumentException("consent version cannot be null or empty");
         }
         if (normalized.length() > 20) {
-            throw new IllegalArgumentException("Consent version cannot exceed 20 characters");
+            throw new IllegalArgumentException("consent version cannot exceed 20 characters");
         }
         this.consentVersion = normalized;
         this.consentAcceptedAt = clock.instant();
@@ -184,35 +184,35 @@ public class User {
 
     private static String validatePasswordHash(String passwordHash) {
         if (passwordHash == null || passwordHash.isBlank()) {
-            throw new IllegalArgumentException("Password hash cannot be null or empty");
+            throw new IllegalArgumentException("password hash cannot be null or empty");
         }
         if (passwordHash.length() > 255) {
-            throw new IllegalArgumentException("Password hash cannot exceed 255 characters");
+            throw new IllegalArgumentException("password hash cannot exceed 255 characters");
         }
         return passwordHash;
     }
 
     private static String normalizeFullName(String fullName) {
         String normalized = StringNormalizer.normalize(fullName);
-        if (normalized == null || normalized.isBlank()) {
-            throw new IllegalArgumentException("Name cannot be null or empty");
+        if (normalized == null || normalized.isEmpty()) {
+            throw new IllegalArgumentException("name cannot be null or empty");
         }
         if (normalized.length() > 200) {
-            throw new IllegalArgumentException("Name cannot exceed 200 characters");
+            throw new IllegalArgumentException("name cannot exceed 200 characters");
         }
         return normalized;
     }    
 
     public static String normalizeEmail(String email) {
         String normalized = StringNormalizer.normalizeEmail(email);
-        if (normalized == null || normalized.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be null or empty");
+        if (normalized == null || normalized.isEmpty()) {
+            throw new IllegalArgumentException("email cannot be null or empty");
         }
         if (normalized.length() > 254) {
-            throw new IllegalArgumentException("Email cannot exceed 254 characters");
+            throw new IllegalArgumentException("email cannot exceed 254 characters");
         }
         if (!EMAIL_PATTERN.matcher(normalized).matches()) {
-            throw new IllegalArgumentException("Invalid email format");
+            throw new IllegalArgumentException("invalid email format");
         }
 
         return normalized;
