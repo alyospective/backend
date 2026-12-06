@@ -1,13 +1,12 @@
 package ru.alyospective.user.model;
 
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import static org.assertj.core.api.Assertions.*;
 
 import java.time.Clock;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import ru.alyospective.common.security.UserRole;
 
 class StudentProfileTest {
@@ -15,10 +14,11 @@ class StudentProfileTest {
     private static final Clock CLOCK = Clock.systemUTC();
 
     private static User user(UserRole role) {
-        return User.register(UUID.randomUUID(), "u@example.com", "hash", "Ivan Ivanov", role, CLOCK);
+        return User.register(
+                UUID.randomUUID(), "u@example.com", "hash", "Ivan Ivanov", role, CLOCK);
     }
 
-    // --- допустимые курсы ---
+    // --- valid courses ---
     @ParameterizedTest
     @ValueSource(ints = {1, 3, 6})
     void create_acceptsValidCourses(int course) {
@@ -31,7 +31,7 @@ class StudentProfileTest {
         assertThat(p.getDirection()).isEqualTo("Computer Science");
     }
 
-    // --- недопустимые курсы ---
+    // --- invalid courses ---
     @ParameterizedTest
     @ValueSource(ints = {-1, 0, 7})
     void create_rejectsInvalidCourses(int course) {
@@ -40,7 +40,7 @@ class StudentProfileTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // --- не та роль ---
+    // --- wrong role ---
     @Test
     void create_rejectsNonStudentRole() {
         User advisor = user(UserRole.ADVISOR);
@@ -48,7 +48,7 @@ class StudentProfileTest {
                 .isInstanceOf(IllegalStateException.class);
     }
 
-    // --- пустое направление ---
+    // --- blank direction ---
     @Test
     void create_rejectsBlankDirection() {
         User u = user(UserRole.STUDENT);
@@ -56,13 +56,15 @@ class StudentProfileTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // --- update: меняет поля и обрезает пробелы, пустое -> null ---
+    // --- update: changes fields and trims whitespace, blank -> null ---
     @Test
     void update_trimsAndNullifiesOptionalFields() {
         User u = user(UserRole.STUDENT);
         StudentProfile p = StudentProfile.create(u, 1, "CS");
 
-        p.update(3, "  Applied Math  ",
+        p.update(
+                3,
+                "  Applied Math  ",
                 "  about me  ",
                 "  https://github.com/x  ",
                 "   ",
@@ -72,11 +74,11 @@ class StudentProfileTest {
         assertThat(p.getDirection()).isEqualTo("Applied Math");
         assertThat(p.getAbout()).isEqualTo("about me");
         assertThat(p.getGithubUrl()).isEqualTo("https://github.com/x");
-        assertThat(p.getPortfolioUrl()).isNull();   // было "   "
+        assertThat(p.getPortfolioUrl()).isNull(); // was "   "
         assertThat(p.getContact()).isEqualTo("@ivan");
     }
 
-    // --- update с недопустимым курсом ---
+    // --- update with invalid course ---
     @Test
     void update_rejectsInvalidCourse() {
         User u = user(UserRole.STUDENT);
@@ -86,7 +88,7 @@ class StudentProfileTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // --- about длиннее 2000 ---
+    // --- about longer than 2000 ---
     @Test
     void update_rejectsTooLongAbout() {
         User u = user(UserRole.STUDENT);
