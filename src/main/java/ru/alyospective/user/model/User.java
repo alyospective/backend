@@ -1,5 +1,13 @@
 package ru.alyospective.user.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
@@ -8,18 +16,49 @@ import java.util.regex.Pattern;
 import ru.alyospective.common.security.UserRole;
 import ru.alyospective.common.util.StringNormalizer;
 
+@Entity 
+@Table(name = "users", schema = "users")
 public class User {
     private static final Pattern EMAIL_PATTERN = 
         Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    @Id
+    @Column(name = "id", nullable = false)
     private UUID id;
+
+    @Column(name = "email", nullable = false, length = 254)
     private String email;
+
+    @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
+
+    @Column(name = "full_name", nullable = false, length = 200)
     private String fullName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
     private UserRole role;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
     private UserStatus status;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @Column(name = "consent_accepted_at")
     private Instant consentAcceptedAt;
+
+    @Column(name = "consent_version", length = 20)
     private String consentVersion;
+
+    @Version 
+    @Column(name = "version", nullable = false)
+    private Long version;
+
+
+    protected User() {
+
+    }
 
     private User(
             UUID id, String email, String passwordHash, String fullName, UserRole role, Instant createdAt) {
@@ -75,6 +114,10 @@ public class User {
     public String getConsentVersion() { 
         return consentVersion; 
     }
+
+    public Long getVersion() {
+        return version;
+    }
     
     public boolean hasAcceptedConsent() {
         return consentAcceptedAt != null;
@@ -108,14 +151,14 @@ public class User {
     public void acceptConsent(String consentVersion, Clock clock) {
         assertActive();
         Objects.requireNonNull(clock, "clock cannot be null");
-        consentVersion = StringNormalizer.normalize(consentVersion);
-        if (consentVersion == null || consentVersion.isBlank()) {
+        String normalized = StringNormalizer.normalize(consentVersion);
+        if (normalized == null || normalized.isBlank()) {
             throw new IllegalArgumentException("Consent version cannot be null or empty");
         }
-        if (consentVersion.length() > 20) {
+        if (normalized.length() > 20) {
             throw new IllegalArgumentException("Consent version cannot exceed 20 characters");
         }
-        this.consentVersion = consentVersion;
+        this.consentVersion = normalized;
         this.consentAcceptedAt = clock.instant();
     }
 
