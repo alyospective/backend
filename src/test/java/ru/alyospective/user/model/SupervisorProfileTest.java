@@ -1,23 +1,22 @@
 package ru.alyospective.user.model;
 
-import org.junit.jupiter.api.Test;
-
-import ru.alyospective.common.security.UserRole;
+import static org.assertj.core.api.Assertions.*;
 
 import java.time.Clock;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import ru.alyospective.common.security.UserRole;
 
 class SupervisorProfileTest {
 
     private static final Clock CLOCK = Clock.systemUTC();
 
     private static User user(UserRole role) {
-        return User.register(UUID.randomUUID(), "u@example.com", "hash", "Ivan Ivanov", role, CLOCK);
+        return User.register(
+                UUID.randomUUID(), "u@example.com", "hash", "Ivan Ivanov", role, CLOCK);
     }
 
-    // --- create для ADVISOR ---
+    // --- create for ADVISOR ---
     @Test
     void create_acceptsAdvisor() {
         User advisor = user(UserRole.ADVISOR);
@@ -30,7 +29,7 @@ class SupervisorProfileTest {
         assertThat(p.getContact()).isNull();
     }
 
-    // --- create для STUDENT ---
+    // --- create for STUDENT ---
     @Test
     void create_rejectsStudentRole() {
         User student = user(UserRole.STUDENT);
@@ -46,14 +45,12 @@ class SupervisorProfileTest {
                 .isInstanceOf(NullPointerException.class);
     }
 
-    // --- update: trim, пустое -> null ---
+    // --- update: trim, blank -> null ---
     @Test
     void update_trimsAndNullifiesOptionalFields() {
         SupervisorProfile p = SupervisorProfile.create(user(UserRole.ADVISOR));
 
-        p.update("  about me  ",
-                 "  https://github.com/x  ",
-                 "  @ivan  ");
+        p.update("  about me  ", "  https://github.com/x  ", "  @ivan  ");
 
         assertThat(p.getAbout()).isEqualTo("about me");
         assertThat(p.getGithubUrl()).isEqualTo("https://github.com/x");
@@ -82,7 +79,7 @@ class SupervisorProfileTest {
         assertThat(p.getContact()).isNull();
     }
 
-    // --- лимиты ---
+    // --- limits ---
     @Test
     void update_rejectsTooLongAbout() {
         SupervisorProfile p = SupervisorProfile.create(user(UserRole.ADVISOR));
@@ -110,7 +107,7 @@ class SupervisorProfileTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // --- граничные значения (ровно лимит) ---
+    // --- boundary values (exactly at the limit) ---
     @Test
     void update_acceptsFieldAtExactLimit() {
         SupervisorProfile p = SupervisorProfile.create(user(UserRole.ADVISOR));
