@@ -94,6 +94,30 @@ class UserTest {
                 .hasMessage("Name cannot exceed 200 characters");
     }
 
+    @Test
+    void registerThrowsWhenPasswordHashIsInvalid() {
+        // Пустой пароль
+        assertThatThrownBy(() -> User.register(
+                UUID.randomUUID(), "test@example.com", " ", "Ivan", UserRole.STUDENT, CLOCK))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Password hash cannot be null or empty");
+
+        // Слишком длинный пароль
+        String longHash = "a".repeat(256);
+        assertThatThrownBy(() -> User.register(
+                UUID.randomUUID(), "test@example.com", longHash, "Ivan", UserRole.STUDENT, CLOCK))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Password hash cannot exceed 255 characters");
+    }
+
+    @Test
+    void registerThrowsWhenRoleIsNull() {
+        assertThatThrownBy(() -> User.register(
+                UUID.randomUUID(), "test@example.com", "hash", "Ivan", null, CLOCK))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessage("role cannot be null");
+    }
+
     // ==========================================
     // ТЕСТЫ СТАТУСОВ (ACTIVE / BLOCKED)
     // ==========================================
@@ -177,5 +201,143 @@ class UserTest {
         assertThatThrownBy(() -> user.rename("Petr Petrov"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("User is blocked");
+    }
+
+    // ==========================================
+    // НОВЫЕ ТЕСТЫ: СОГЛАСИЯ (CONSENT)
+    // ==========================================
+
+    @Test
+    void acceptConsentSavesVersionAndTime() {
+        User user = student();
+        
+        // До принятия согласия
+        assertThat(user.hasAcceptedConsent()).isFalse();
+        assertThat(user.getConsentVersion()).isNull();
+        assertThat(user.getConsentAcceptedAt()).isNull();
+        
+        // Принимаем согласие
+        user.acceptConsent("v1", CLOCK);
+        
+        // После принятия
+        assertThat(user.hasAcceptedConsent()).isTrue();
+        assertThat(user.getConsentVersion()).isEqualTo("v1");
+        assertThat(user.getConsentAcceptedAt()).isEqualTo(CLOCK.instant());
+    }
+
+    @Test
+    void acceptConsentThrowsWhenVersionIsInvalid() {
+        User user = student();
+        
+        // Пустая версия
+        assertThatThrownBy(() -> user.acceptConsent(" ", CLOCK))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Consent version cannot be null or empty");
+
+        // Слишком длинная версия
+        String longVersion = "a".repeat(21);
+        assertThatThrownBy(() -> user.acceptConsent(longVersion, CLOCK))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Consent version cannot exceed 20 characters");
+    }
+
+    @Test
+    void blockedUserCannotAcceptConsent() {
+        User user = student();
+        user.block();
+
+        assertThatThrownBy(() -> user.acceptConsent("v1", CLOCK))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("User is blocked");
+    }
+
+    // ==========================================
+    // НОВЫЕ ТЕСТЫ: СМЕНА EMAIL
+    // ==========================================
+
+    @Test
+    void changeEmailNormalizesAddress() {
+        User user = student();
+        user.changeEmail(" NEW@Example.com ");
+        
+        assertThat(user.getEmail()).isEqualTo("new@example.com");
+    }
+
+    @Test
+    void changeEmailThrowsForInvalidFormat() {
+        User user = student();
+        
+        assertThatThrownBy(() -> user.changeEmail("invalid-email"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Invalid email format");
+    }
+
+    @Test
+    void blockedUserCannotChangeEmail() {
+        User user = student();
+        user.block();
+
+        assertThatThrownBy(() -> user.changeEmail("new@example.com"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("User is blocked");
+    }
+
+    // ==========================================
+    // НОВЫЕ ТЕСТЫ: СМЕНА ПАРОЛЯ
+    // ==========================================
+
+    @Test
+    void changePasswordHashUpdatesHash() {
+        User user = student();
+        user.changePasswordHash("new-hash");
+        
+        assertThat(user.getPasswordHash()).isEqualTo("new-hash");
+    }
+
+    @Test
+    void changePasswordHashThrowsForInvalidInput() {
+        User user = student();
+        
+        // Пустой пароль
+        assertThatThrownBy(() -> user.changePasswordHash(" "))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Password hash cannot be null or empty");
+
+        // Слишком длинный
+        String longHash = "a".repeat(256);
+        assertThatThrownBy(() -> user.changePasswordHash(longHash))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Password hash cannot exceed 255 characters");
+    }
+
+    @Test
+    void blockedUserCannotChangePassword() {
+        User user = student();
+        user.block();
+
+        assertThatThrownBy(() -> user.changePasswordHash("new-hash"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("User is blocked");
+    }
+
+    // ==========================================
+    // НОВЫЕ ТЕСТЫ: СМЕНА РОЛИ
+    // ==========================================
+
+    @Test
+    void changeRoleUpdatesRole() {
+        User user = student();
+        user.changeRole(UserRole.ADVISOR);
+        
+        assertThat(user.getRole()).isEqualTo(UserRole.ADVISOR);
+    }
+
+    @Test
+    void changeRoleThrowsForNull() {
+        User user = student();
+        
+        assertThatThrownBy(() -> user.changeRole(null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessage("role cannot be null");
     }
 }
