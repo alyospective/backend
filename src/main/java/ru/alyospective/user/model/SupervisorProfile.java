@@ -6,12 +6,9 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
-import ru.alyospective.common.security.UserRole;
-
-import java.util.UUID;
 import java.util.Objects;
-
+import java.util.UUID;
+import ru.alyospective.common.security.UserRole;
 
 @Entity
 @Table(name = "supervisor_profiles", schema = "users")
@@ -37,9 +34,7 @@ public class SupervisorProfile {
     @Column(name = "contact", length = MAX_CONTACT)
     private String contact;
 
-    protected SupervisorProfile() {
-
-    }
+    protected SupervisorProfile() {}
 
     private SupervisorProfile(UUID userId) {
         this.userId = userId;
@@ -49,7 +44,8 @@ public class SupervisorProfile {
     public static SupervisorProfile create(User user) {
         Objects.requireNonNull(user, "user cannot be null");
         if (user.getRole() != UserRole.ADVISOR) {
-            throw new IllegalStateException("supervisor profile can be created only for ADVISOR role");
+            throw new IllegalStateException(
+                    "supervisor profile can be created only for ADVISOR role");
         }
         return new SupervisorProfile(user.getId());
     }
@@ -60,9 +56,23 @@ public class SupervisorProfile {
         this.contact = Fields.optional(contact, MAX_CONTACT, "contact");
     }
 
-    public UUID getUserId() { return userId; }
-    public UserRole getRole() { return role; }
-    public String getAbout() { return about; }
-    public String getGithubUrl() { return githubUrl; }
-    public String getContact() { return contact; }
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public String getAbout() {
+        return about;
+    }
+
+    public String getGithubUrl() {
+        return githubUrl;
+    }
+
+    public String getContact() {
+        return contact;
+    }
 }

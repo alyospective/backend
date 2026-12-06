@@ -21,7 +21,8 @@ import ru.alyospective.common.security.UserRole;
 import ru.alyospective.user.model.User;
 import ru.alyospective.user.model.UserStatus;
 
-// Every test runs in a transaction that is rolled back at the end, so tests do not affect each other.
+// Every test runs in a transaction that is rolled back at the end, so tests do not affect each
+// other.
 // In PostgreSQL a failed statement aborts the transaction, so each "rejected" test
 // ends with exactly one failing statement.
 @SpringBootTest

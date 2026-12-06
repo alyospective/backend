@@ -6,12 +6,10 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
+import java.util.Objects;
+import java.util.UUID;
 import ru.alyospective.common.security.UserRole;
 import ru.alyospective.common.util.StringNormalizer;
-
-import java.util.UUID;
-import java.util.Objects;
 
 @Entity
 @Table(name = "student_profiles", schema = "users")
@@ -49,9 +47,7 @@ public class StudentProfile {
     @Column(name = "contact", length = MAX_CONTACT)
     private String contact;
 
-    protected StudentProfile() {
-
-    }
+    protected StudentProfile() {}
 
     private StudentProfile(UUID userId, int course, String direction) {
         this.userId = userId;
@@ -68,8 +64,13 @@ public class StudentProfile {
         return new StudentProfile(user.getId(), course, direction);
     }
 
-    public void update(int course, String direction, String about,
-                       String githubUrl, String portfolioUrl, String contact) {
+    public void update(
+            int course,
+            String direction,
+            String about,
+            String githubUrl,
+            String portfolioUrl,
+            String contact) {
         this.course = (short) validateCourse(course);
         this.direction = normalizeDirection(direction);
         this.about = Fields.optional(about, MAX_ABOUT, "about");
@@ -81,8 +82,12 @@ public class StudentProfile {
     private static int validateCourse(int course) {
         if (course < MIN_COURSE || course > MAX_COURSE) {
             throw new IllegalArgumentException(
-                "Course must be between "+ MIN_COURSE + " and " + MAX_COURSE +", got: " + course
-            );
+                    "Course must be between "
+                            + MIN_COURSE
+                            + " and "
+                            + MAX_COURSE
+                            + ", got: "
+                            + course);
         }
         return course;
     }
@@ -93,17 +98,41 @@ public class StudentProfile {
             throw new IllegalArgumentException("direction cannot be blank");
         }
         if (normalized.length() > MAX_DIRECTION) {
-            throw new IllegalArgumentException("direction must not exceed " + MAX_DIRECTION + " characters");
+            throw new IllegalArgumentException(
+                    "direction must not exceed " + MAX_DIRECTION + " characters");
         }
         return normalized;
     }
 
-    public UUID getUserId() { return userId; }
-    public UserRole getRole() { return role; }
-    public int getCourse() { return course; }
-    public String getDirection() { return direction; }
-    public String getAbout() { return about; }
-    public String getGithubUrl() { return githubUrl; }
-    public String getPortfolioUrl() { return portfolioUrl; }
-    public String getContact() { return contact; }
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public int getCourse() {
+        return course;
+    }
+
+    public String getDirection() {
+        return direction;
+    }
+
+    public String getAbout() {
+        return about;
+    }
+
+    public String getGithubUrl() {
+        return githubUrl;
+    }
+
+    public String getPortfolioUrl() {
+        return portfolioUrl;
+    }
+
+    public String getContact() {
+        return contact;
+    }
 }

@@ -12,7 +12,8 @@ final class Fields {
             return null;
         }
         if (normalized.length() > maxLength) {
-            throw new IllegalArgumentException(name + " must not exceed " + maxLength + " characters");
+            throw new IllegalArgumentException(
+                    name + " must not exceed " + maxLength + " characters");
         }
         return normalized;
     }

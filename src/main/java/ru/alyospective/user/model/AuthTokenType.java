@@ -1,3 +1,5 @@
 package ru.alyospective.user.model;
 
-public enum AuthTokenType { PASSWORD_RESET }
+public enum AuthTokenType {
+    PASSWORD_RESET
+}

@@ -7,7 +7,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
@@ -16,11 +15,12 @@ import java.util.regex.Pattern;
 import ru.alyospective.common.security.UserRole;
 import ru.alyospective.common.util.StringNormalizer;
 
-@Entity 
+@Entity
 @Table(name = "users", schema = "users")
 public class User {
-    private static final Pattern EMAIL_PATTERN = 
-        Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
     @Id
     @Column(name = "id", nullable = false)
     private UUID id;
@@ -51,17 +51,19 @@ public class User {
     @Column(name = "consent_version", length = 20)
     private String consentVersion;
 
-    @Version 
+    @Version
     @Column(name = "version", nullable = false)
     private Long version;
 
-
-    protected User() {
-
-    }
+    protected User() {}
 
     private User(
-            UUID id, String email, String passwordHash, String fullName, UserRole role, Instant createdAt) {
+            UUID id,
+            String email,
+            String passwordHash,
+            String fullName,
+            UserRole role,
+            Instant createdAt) {
         this.id = Objects.requireNonNull(id, "id cannot be null");
         this.email = normalizeEmail(email);
         this.passwordHash = validatePasswordHash(passwordHash);
@@ -69,12 +71,15 @@ public class User {
         this.role = Objects.requireNonNull(role, "role cannot be null");
         this.status = UserStatus.ACTIVE;
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt cannot be null");
-        this.consentAcceptedAt = null;
-        this.consentVersion = null;
     }
 
     public static User register(
-            UUID id, String email, String passwordHash, String fullName, UserRole role, Clock clock) {
+            UUID id,
+            String email,
+            String passwordHash,
+            String fullName,
+            UserRole role,
+            Clock clock) {
         Objects.requireNonNull(clock, "clock cannot be null");
         return new User(id, email, passwordHash, fullName, role, clock.instant());
     }
@@ -107,18 +112,18 @@ public class User {
         return createdAt;
     }
 
-    public Instant getConsentAcceptedAt() { 
-        return consentAcceptedAt; 
+    public Instant getConsentAcceptedAt() {
+        return consentAcceptedAt;
     }
 
-    public String getConsentVersion() { 
-        return consentVersion; 
+    public String getConsentVersion() {
+        return consentVersion;
     }
 
     public Long getVersion() {
         return version;
     }
-    
+
     public boolean hasAcceptedConsent() {
         return consentAcceptedAt != null;
     }
@@ -146,7 +151,6 @@ public class User {
         }
         this.status = UserStatus.ACTIVE;
     }
-
 
     public void acceptConsent(String consentVersion, Clock clock) {
         assertActive();
@@ -201,7 +205,7 @@ public class User {
             throw new IllegalArgumentException("name cannot exceed 200 characters");
         }
         return normalized;
-    }    
+    }
 
     public static String normalizeEmail(String email) {
         String normalized = StringNormalizer.normalizeEmail(email);
@@ -217,5 +221,4 @@ public class User {
 
         return normalized;
     }
-
 }
