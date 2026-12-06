@@ -18,17 +18,28 @@ class UserTest {
 
     private static User student() {
         return User.register(
-            UUID.randomUUID(), "student@example.com", "hash", "Ivan Ivanov", UserRole.STUDENT, CLOCK);
+                UUID.randomUUID(),
+                "student@example.com",
+                "hash",
+                "Ivan Ivanov",
+                UserRole.STUDENT,
+                CLOCK);
     }
 
     // ==========================================
-    // ТЕСТЫ НА РЕГИСТРАЦИЮ И ВАЛИДАЦИЮ
+    // REGISTRATION AND VALIDATION TESTS
     // ==========================================
 
     @Test
     void registerCreatesUser() {
-        User user = User.register(
-                UUID.randomUUID(), "student@example.com", "hash", "Ivan Ivanov", UserRole.STUDENT, CLOCK);
+        User user =
+                User.register(
+                        UUID.randomUUID(),
+                        "student@example.com",
+                        "hash",
+                        "Ivan Ivanov",
+                        UserRole.STUDENT,
+                        CLOCK);
 
         assertThat(user.getEmail()).isEqualTo("student@example.com");
         assertThat(user.getFullName()).isEqualTo("Ivan Ivanov");
@@ -38,88 +49,157 @@ class UserTest {
 
     @Test
     void registerNormalizesEmail() {
-        User user = User.register(
-                UUID.randomUUID(), "  Student@Example.COM  ", "hash", "Ivan", UserRole.STUDENT, CLOCK);
+        User user =
+                User.register(
+                        UUID.randomUUID(),
+                        "  Student@Example.COM  ",
+                        "hash",
+                        "Ivan",
+                        UserRole.STUDENT,
+                        CLOCK);
 
         assertThat(user.getEmail()).isEqualTo("student@example.com");
     }
 
     @Test
     void registerThrowsWhenEmailIsNull() {
-        assertThatThrownBy(() -> User.register(
-                UUID.randomUUID(), null, "hash", "Ivan", UserRole.STUDENT, CLOCK))
+        assertThatThrownBy(
+                        () ->
+                                User.register(
+                                        UUID.randomUUID(),
+                                        null,
+                                        "hash",
+                                        "Ivan",
+                                        UserRole.STUDENT,
+                                        CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Email cannot be null or empty"); 
+                .hasMessage("email cannot be null or empty");
     }
 
     @Test
     void registerThrowsWhenEmailIsEmpty() {
-        assertThatThrownBy(() -> User.register(
-                UUID.randomUUID(), "   ", "hash", "Ivan", UserRole.STUDENT, CLOCK))
+        assertThatThrownBy(
+                        () ->
+                                User.register(
+                                        UUID.randomUUID(),
+                                        "   ",
+                                        "hash",
+                                        "Ivan",
+                                        UserRole.STUDENT,
+                                        CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Email cannot be null or empty");
+                .hasMessage("email cannot be null or empty");
     }
 
     @Test
     void registerThrowsWhenEmailIsTooLong() {
-        String longEmail = "a".repeat(250) + "@example.com"; 
-        
-        assertThatThrownBy(() -> User.register(
-                UUID.randomUUID(), longEmail, "hash", "Ivan", UserRole.STUDENT, CLOCK))
+        String longEmail = "a".repeat(250) + "@example.com";
+
+        assertThatThrownBy(
+                        () ->
+                                User.register(
+                                        UUID.randomUUID(),
+                                        longEmail,
+                                        "hash",
+                                        "Ivan",
+                                        UserRole.STUDENT,
+                                        CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Email cannot exceed 254 characters");
+                .hasMessage("email cannot exceed 254 characters");
     }
 
     @Test
     void registerThrowsWhenEmailFormatIsInvalid() {
-        assertThatThrownBy(() -> User.register(
-                UUID.randomUUID(), "invalid-email.com", "hash", "Ivan", UserRole.STUDENT, CLOCK))
+        assertThatThrownBy(
+                        () ->
+                                User.register(
+                                        UUID.randomUUID(),
+                                        "invalid-email.com",
+                                        "hash",
+                                        "Ivan",
+                                        UserRole.STUDENT,
+                                        CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Invalid email format");
+                .hasMessage("invalid email format");
     }
 
     @Test
     void registerThrowsWhenFullNameIsEmptyOrTooLong() {
-        // Проверка на пустое имя
-        assertThatThrownBy(() -> User.register(
-                UUID.randomUUID(), "test@example.com", "hash", "   ", UserRole.STUDENT, CLOCK))
+        // Verify blank name
+        assertThatThrownBy(
+                        () ->
+                                User.register(
+                                        UUID.randomUUID(),
+                                        "test@example.com",
+                                        "hash",
+                                        "   ",
+                                        UserRole.STUDENT,
+                                        CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Name cannot be null or empty");
+                .hasMessage("name cannot be null or empty");
 
-        // Проверка на слишком длинное имя
+        // Verify too-long name
         String longName = "A".repeat(201);
-        assertThatThrownBy(() -> User.register(
-                UUID.randomUUID(), "test@example.com", "hash", longName, UserRole.STUDENT, CLOCK))
+        assertThatThrownBy(
+                        () ->
+                                User.register(
+                                        UUID.randomUUID(),
+                                        "test@example.com",
+                                        "hash",
+                                        longName,
+                                        UserRole.STUDENT,
+                                        CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Name cannot exceed 200 characters");
+                .hasMessage("name cannot exceed 200 characters");
     }
 
     @Test
     void registerThrowsWhenPasswordHashIsInvalid() {
-        // Пустой пароль
-        assertThatThrownBy(() -> User.register(
-                UUID.randomUUID(), "test@example.com", " ", "Ivan", UserRole.STUDENT, CLOCK))
+        // Blank password
+        assertThatThrownBy(
+                        () ->
+                                User.register(
+                                        UUID.randomUUID(),
+                                        "test@example.com",
+                                        " ",
+                                        "Ivan",
+                                        UserRole.STUDENT,
+                                        CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Password hash cannot be null or empty");
+                .hasMessage("password hash cannot be null or empty");
 
-        // Слишком длинный пароль
+        // Too-long password
         String longHash = "a".repeat(256);
-        assertThatThrownBy(() -> User.register(
-                UUID.randomUUID(), "test@example.com", longHash, "Ivan", UserRole.STUDENT, CLOCK))
+        assertThatThrownBy(
+                        () ->
+                                User.register(
+                                        UUID.randomUUID(),
+                                        "test@example.com",
+                                        longHash,
+                                        "Ivan",
+                                        UserRole.STUDENT,
+                                        CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Password hash cannot exceed 255 characters");
+                .hasMessage("password hash cannot exceed 255 characters");
     }
 
     @Test
     void registerThrowsWhenRoleIsNull() {
-        assertThatThrownBy(() -> User.register(
-                UUID.randomUUID(), "test@example.com", "hash", "Ivan", null, CLOCK))
+        assertThatThrownBy(
+                        () ->
+                                User.register(
+                                        UUID.randomUUID(),
+                                        "test@example.com",
+                                        "hash",
+                                        "Ivan",
+                                        null,
+                                        CLOCK))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("role cannot be null");
     }
 
     // ==========================================
-    // ТЕСТЫ СТАТУСОВ (ACTIVE / BLOCKED)
+    // STATUS TESTS (ACTIVE / BLOCKED)
     // ==========================================
 
     @Test
@@ -133,13 +213,13 @@ class UserTest {
     @Test
     void shouldBlockAndUnblockUser() {
         User user = student();
-        
-        // Блокируем
+
+        // Block
         user.block();
         assertThat(user.getStatus()).isEqualTo(UserStatus.BLOCKED);
         assertThat(user.isActive()).isFalse();
 
-        // Разблокируем
+        // Unblock
         user.unblock();
         assertThat(user.getStatus()).isEqualTo(UserStatus.ACTIVE);
         assertThat(user.isActive()).isTrue();
@@ -152,7 +232,7 @@ class UserTest {
 
         assertThatThrownBy(user::block)
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("User is already blocked");
+                .hasMessage("user is already blocked");
     }
 
     @Test
@@ -161,17 +241,17 @@ class UserTest {
 
         assertThatThrownBy(user::unblock)
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("User is already active");
+                .hasMessage("user is already active");
     }
 
     // ==========================================
-    // ТЕСТЫ НА assertActive() И rename()
+    // assertActive() AND rename() TESTS
     // ==========================================
 
     @Test
     void assertActiveShouldNotThrowForActiveUser() {
         User user = student();
-        // Используем assertThatCode, чтобы проверить, что исключения НЕТ
+        // Use assertThatCode to verify that NO exception is thrown
         assertThatCode(user::assertActive).doesNotThrowAnyException();
     }
 
@@ -182,7 +262,7 @@ class UserTest {
 
         assertThatThrownBy(user::assertActive)
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("User is blocked");
+                .hasMessage("user is blocked");
     }
 
     @Test
@@ -190,7 +270,7 @@ class UserTest {
         User user = student();
         user.rename("  Petr Petrov  ");
 
-        assertThat(user.getFullName()).isEqualTo("Petr Petrov"); // Проверяем trim
+        assertThat(user.getFullName()).isEqualTo("Petr Petrov"); // Verify trim
     }
 
     @Test
@@ -200,26 +280,26 @@ class UserTest {
 
         assertThatThrownBy(() -> user.rename("Petr Petrov"))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("User is blocked");
+                .hasMessage("user is blocked");
     }
 
     // ==========================================
-    // НОВЫЕ ТЕСТЫ: СОГЛАСИЯ (CONSENT)
+    // NEW TESTS: CONSENT
     // ==========================================
 
     @Test
     void acceptConsentSavesVersionAndTime() {
         User user = student();
-        
-        // До принятия согласия
+
+        // Before accepting consent
         assertThat(user.hasAcceptedConsent()).isFalse();
         assertThat(user.getConsentVersion()).isNull();
         assertThat(user.getConsentAcceptedAt()).isNull();
-        
-        // Принимаем согласие
+
+        // Accept consent
         user.acceptConsent("v1", CLOCK);
-        
-        // После принятия
+
+        // After accepting
         assertThat(user.hasAcceptedConsent()).isTrue();
         assertThat(user.getConsentVersion()).isEqualTo("v1");
         assertThat(user.getConsentAcceptedAt()).isEqualTo(CLOCK.instant());
@@ -228,17 +308,17 @@ class UserTest {
     @Test
     void acceptConsentThrowsWhenVersionIsInvalid() {
         User user = student();
-        
-        // Пустая версия
+
+        // Blank version
         assertThatThrownBy(() -> user.acceptConsent(" ", CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Consent version cannot be null or empty");
+                .hasMessage("consent version cannot be null or empty");
 
-        // Слишком длинная версия
+        // Too-long version
         String longVersion = "a".repeat(21);
         assertThatThrownBy(() -> user.acceptConsent(longVersion, CLOCK))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Consent version cannot exceed 20 characters");
+                .hasMessage("consent version cannot exceed 20 characters");
     }
 
     @Test
@@ -248,28 +328,28 @@ class UserTest {
 
         assertThatThrownBy(() -> user.acceptConsent("v1", CLOCK))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("User is blocked");
+                .hasMessage("user is blocked");
     }
 
     // ==========================================
-    // НОВЫЕ ТЕСТЫ: СМЕНА EMAIL
+    // NEW TESTS: EMAIL CHANGE
     // ==========================================
 
     @Test
     void changeEmailNormalizesAddress() {
         User user = student();
         user.changeEmail(" NEW@Example.com ");
-        
+
         assertThat(user.getEmail()).isEqualTo("new@example.com");
     }
 
     @Test
     void changeEmailThrowsForInvalidFormat() {
         User user = student();
-        
+
         assertThatThrownBy(() -> user.changeEmail("invalid-email"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Invalid email format");
+                .hasMessage("invalid email format");
     }
 
     @Test
@@ -279,35 +359,35 @@ class UserTest {
 
         assertThatThrownBy(() -> user.changeEmail("new@example.com"))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("User is blocked");
+                .hasMessage("user is blocked");
     }
 
     // ==========================================
-    // НОВЫЕ ТЕСТЫ: СМЕНА ПАРОЛЯ
+    // NEW TESTS: PASSWORD CHANGE
     // ==========================================
 
     @Test
     void changePasswordHashUpdatesHash() {
         User user = student();
         user.changePasswordHash("new-hash");
-        
+
         assertThat(user.getPasswordHash()).isEqualTo("new-hash");
     }
 
     @Test
     void changePasswordHashThrowsForInvalidInput() {
         User user = student();
-        
-        // Пустой пароль
+
+        // Blank password
         assertThatThrownBy(() -> user.changePasswordHash(" "))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Password hash cannot be null or empty");
+                .hasMessage("password hash cannot be null or empty");
 
-        // Слишком длинный
+        // Too long
         String longHash = "a".repeat(256);
         assertThatThrownBy(() -> user.changePasswordHash(longHash))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Password hash cannot exceed 255 characters");
+                .hasMessage("password hash cannot exceed 255 characters");
     }
 
     @Test
@@ -317,25 +397,25 @@ class UserTest {
 
         assertThatThrownBy(() -> user.changePasswordHash("new-hash"))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("User is blocked");
+                .hasMessage("user is blocked");
     }
 
     // ==========================================
-    // НОВЫЕ ТЕСТЫ: СМЕНА РОЛИ
+    // NEW TESTS: ROLE CHANGE
     // ==========================================
 
     @Test
     void changeRoleUpdatesRole() {
         User user = student();
         user.changeRole(UserRole.ADVISOR);
-        
+
         assertThat(user.getRole()).isEqualTo(UserRole.ADVISOR);
     }
 
     @Test
     void changeRoleThrowsForNull() {
         User user = student();
-        
+
         assertThatThrownBy(() -> user.changeRole(null))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("role cannot be null");
